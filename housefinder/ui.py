@@ -68,8 +68,8 @@ def _ensure_db(path: str) -> bool:
 
 
 def ensure_db() -> bool:
-    """Create tables and demo listings once per database file."""
-    return _ensure_db(str(config.DB_PATH))
+    """Create tables and demo listings once per database (SQLite file or DATABASE_URL)."""
+    return _ensure_db(db.target())
 
 
 # ---- session helpers ---------------------------------------------------

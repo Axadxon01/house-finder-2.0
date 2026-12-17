@@ -1,3 +1,4 @@
+import os
 import re
 from pathlib import Path
 
@@ -136,8 +137,30 @@ def test_password_hashing():
 
 
 def test_database_flow(tmp_path, market, valuator):
-    path = tmp_path / "test.db"
+    _database_flow(tmp_path / "test.db", market, valuator)
+
+
+@pytest.mark.skipif(not os.environ.get("TEST_DATABASE_URL"), reason="needs PostgreSQL (TEST_DATABASE_URL)")
+def test_database_flow_on_postgres(market, valuator):
+    """The same flow on PostgreSQL (DATABASE_URL on Render), from empty tables."""
+    url = os.environ["TEST_DATABASE_URL"]
+    with db.connect(url) as conn:
+        conn.execute("DROP TABLE IF EXISTS interests, favorites, listings, users CASCADE")
+    assert db.is_postgres(url) and not db.is_postgres(Path("x.db"))
+    _database_flow(url, market, valuator)
+
+
+def test_database_url_is_used_when_no_path_is_given(monkeypatch, tmp_path):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert db.target() == str(db.config.DB_PATH)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require")
+    assert db.is_postgres() and db.target().startswith("postgresql://")
+    assert db.target(tmp_path / "a.db") == str(tmp_path / "a.db")  # an explicit path still wins
+
+
+def _database_flow(path, market, valuator):
     db.init(path)
+    db.init(path)  # idempotent
     assert db.create_user("ali", "secret1", "ali@example.com", path=path) is None
     assert db.create_user("ALI", "secret1", path=path) == "err_user_exists"
     assert db.create_user("a", "secret1", path=path) == "err_username"

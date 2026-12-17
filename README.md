@@ -54,6 +54,16 @@ streamlit run app.py
 Brauzerda `http://localhost:8501` ochiladi. Birinchi ishga tushirishda 60 ta namuna e’lon yaratiladi
 (model o‘qitishda ko‘rmagan real Ames sotuvlari).
 
+### Render’ga joylash (bepul) va doimiy baza
+
+Render → New → Web Service → `Axadxon01/house-finder-2.0`, Runtime: Python, Instance: Free.
+
+- **Build:** `pip install -r requirements.txt`
+- **Start:** `streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false`
+- **Health check:** `/_stcore/health`
+- **Environment:** `DATABASE_URL` — Neon (bepul, muddatsiz) ulanish satri. Shunda foydalanuvchilar, e’lonlar,
+  saqlanganlar va qiziqishlar PostgreSQL’da turadi va server qayta ishga tushganda o‘chmaydi. Bo‘lmasa — vaqtinchalik SQLite fayli.
+
 ### Streamlit Community Cloud’ga joylash
 
 1. [share.streamlit.io](https://share.streamlit.io) → **Create app** → GitHub repozitoriy `Axadxon01/house-finder-2.0`.
@@ -70,7 +80,7 @@ python train.py   # models/price_model.ubj va models/metadata.json ni yangilaydi
 
 ```bash
 pip install pytest
-pytest            # 42 ta test: model, moliya, auth, baza, tarjimalar, barcha sahifalar 3 tilda
+pytest            # 45 ta test: model, moliya, auth, baza (SQLite va PostgreSQL), tarjimalar, barcha sahifalar 3 tilda
 ```
 
 ## Loyiha tuzilmasi
@@ -82,7 +92,7 @@ housefinder/
   features.py           # belgilar sxemasi, feature engineering, monoton cheklovlar
   model.py              # o‘qitish, baholash, ishonch oralig‘i, SHAP, o‘xshash sotuvlar
   data.py               # Ames ma’lumotlarini yuklash va tozalash
-  db.py                 # SQLite: foydalanuvchilar, e’lonlar, saqlanganlar, qiziqishlar
+  db.py                 # SQLite yoki PostgreSQL (DATABASE_URL): foydalanuvchilar, e’lonlar, saqlanganlar, qiziqishlar
   auth.py               # PBKDF2-SHA256 (tuz bilan) parol xeshlash
   finance.py            # ipoteka, ijara, prognoz, ROI
   i18n.py               # o‘zbek / ingliz / rus tarjimalari
